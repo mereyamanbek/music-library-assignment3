@@ -1,0 +1,43 @@
+-- Assignment 3: Music Library Management System
+-- PostgreSQL
+
+-- 1. TABLE CREATION
+
+CREATE TABLE artist (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    country VARCHAR(50)
+);
+
+CREATE TABLE song (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(100),
+    duration INT,
+    artist VARCHAR(100)
+);
+
+-- 2. WRITE (INSERT DATA)
+
+INSERT INTO artist (name, country)
+VALUES ('Imagine Dragons', 'USA');
+
+INSERT INTO song (title, duration, artist)
+VALUES
+('Believer', 204, 'Imagine Dragons'),
+('Thunder', 187, 'Imagine Dragons');
+
+-- 3. READ (SELECT DATA)
+
+SELECT * FROM artist;
+SELECT * FROM song;
+
+-- 4. UPDATE DATA
+
+UPDATE song
+SET duration = 210
+WHERE title = 'Believer';
+
+-- 5. DELETE DATA
+
+DELETE FROM song
+WHERE duration < 190; 

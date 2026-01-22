@@ -1,0 +1,101 @@
+import psycopg2
+
+def connect_db():
+    return psycopg2.connect(
+        database="music_library",
+        user="postgres",
+        password="1234",
+        host="localhost",
+        port="5432"
+    )
+
+def create_tables(cursor):
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS artist (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(100),
+            country VARCHAR(50)
+        );
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS song (
+            id SERIAL PRIMARY KEY,
+            title VARCHAR(100),
+            duration INT,
+            artist VARCHAR(100)
+        );
+    """)
+
+def insert_data(cursor):
+    cursor.execute(
+        "INSERT INTO artist (name, country) VALUES (%s, %s);",
+        ("Imagine Dragons", "USA")
+    )
+
+    cursor.execute(
+        "INSERT INTO song (title, duration, artist) VALUES (%s, %s, %s);",
+        ("Believer", 204, "Imagine Dragons")
+    )
+
+    cursor.execute(
+        "INSERT INTO song (title, duration, artist) VALUES (%s, %s, %s);",
+        ("Thunder", 187, "Imagine Dragons")
+    )
+
+def read_data(cursor):
+    cursor.execute("SELECT * FROM artist;")
+    artists = cursor.fetchall()
+    print("Artists:")
+    for artist in artists:
+        print(artist)
+
+    cursor.execute("SELECT * FROM song;")
+    songs = cursor.fetchall()
+    print("\nSongs:")
+    for song in songs:
+        print(song)
+
+def update_data(cursor):
+    cursor.execute(
+        "UPDATE song SET duration = %s WHERE title = %s;",
+        (210, "Believer")
+    )
+
+def delete_data(cursor):
+    cursor.execute(
+        "DELETE FROM song WHERE duration < %s;",
+        (190,)
+    )
+
+def main():
+    try:
+        connection = connect_db()
+        cursor = connection.cursor()
+
+        create_tables(cursor)
+        connection.commit()
+
+        insert_data(cursor)
+        connection.commit()
+
+        read_data(cursor)
+
+        update_data(cursor)
+        connection.commit()
+
+        delete_data(cursor)
+        connection.commit()
+
+        print("\nAfter UPDATE and DELETE:")
+        read_data(cursor)
+
+        cursor.close()
+        connection.close()
+        print("\nDone successfully ✅")
+
+    except Exception as error:
+        print("Error:", error)
+
+if __name__ == "__main__":
+    main()
